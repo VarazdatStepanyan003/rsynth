@@ -1,20 +1,20 @@
-use crate::instruments::Instrument;
-use crate::instruments::Playable;
+use crate::instruments::{Instrument, Instruments, Note};
 
+#[derive(Clone, Copy)]
 pub struct Sound {
     note: Note,
     vol: f32,
     frame_i: usize,
     frame_f: usize,
-    instr: Instrument,
+    instr: Instruments,
 }
 
 impl Sound {
-    pub fn new(note: Note, instr: Instrument, vol: u8, frame_i: usize, frame_f: usize) -> Sound {
+    pub fn new(note: Note, instr: Instruments, vol: u8, frame_i: usize, frame_f: usize) -> Sound {
         Sound {
             note,
             instr,
-            vol: (vol as f32 / 255.0) * (1 << 13) as f32,
+            vol: (vol as f32 / 255.0) * (1 << 10) as f32,
             frame_i,
             frame_f,
         }
@@ -32,19 +32,8 @@ impl Sound {
         let t = frame - self.frame_i;
         self.instr.play(t, &self.note, self.vol, sample_rate)
     }
-}
 
-pub enum Note {
-    A,
-    As,
-    B,
-    C,
-    Cs,
-    D,
-    Ds,
-    E,
-    F,
-    Fs,
-    G,
-    Gs,
+    pub fn final_frame(&self) -> usize {
+        self.frame_f
+    }
 }

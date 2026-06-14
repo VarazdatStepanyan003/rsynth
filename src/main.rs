@@ -1,7 +1,7 @@
 mod instruments;
+mod music;
 mod synth;
 
-use instruments::Instrument;
 use synth::*;
 
 fn main() {
@@ -12,14 +12,11 @@ fn main() {
         sample_format: hound::SampleFormat::Int,
     };
 
-    let frame_size: usize = 50000;
+    let mut sounds: Vec<Sound> = music::travelers(44100, instruments::Instruments::Piano(0), 800);
+    //let mut sounds: Vec<Sound> = music::travelers(44100, instruments::Instruments::Tsng, 800);
+    let frame_size: usize = sounds.iter().map(|x| x.final_frame()).max().unwrap();
 
-    let mut writer = hound::WavWriter::create("out.wav", spec).unwrap();
-
-    let mut sounds: Vec<Sound> = vec![];
-    sounds.push(Sound::new(Note::C, Instrument::Simple, 200, 0, 30000));
-    sounds.push(Sound::new(Note::E, Instrument::Simple, 200, 10000, 40000));
-    sounds.push(Sound::new(Note::G, Instrument::Simple, 200, 20000, 50000));
+    let mut writer = hound::WavWriter::create("piano.wav", spec).unwrap();
 
     for t in 0..frame_size {
         sounds.retain(|x| x.alive(t));
